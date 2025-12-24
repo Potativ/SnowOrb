@@ -1,0 +1,54 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>SnowOrb</title>
+  <style>
+    body { margin:0; background:#0e1117; color:white; font-family:Arial }
+    #ui { position:fixed; top:20px; left:20px }
+    button { padding:10px 14px; border:none; border-radius:8px; cursor:pointer }
+  </style>
+</head>
+<body>
+<div id="ui">
+  <button onclick="save()">Save & Share</button>
+</div>
+<script src="https://unpkg.com/three@0.158.0/build/three.min.js"></script>
+<script>
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(75, innerWidth/innerHeight, 0.1, 1000);
+  const renderer = new THREE.WebGLRenderer({ antialias:true });
+  renderer.setSize(innerWidth, innerHeight);
+  document.body.appendChild(renderer.domElement);
+
+  const geometry = new THREE.SphereGeometry(1, 64, 64);
+  const material = new THREE.MeshStandardMaterial({ color: 0x3fa9f5 });
+  const sphere = new THREE.Mesh(geometry, material);
+  scene.add(sphere);
+
+  const light = new THREE.PointLight(0xffffff, 1);
+  light.position.set(5,5,5);
+  scene.add(light);
+
+  camera.position.z = 3;
+
+  function animate(){
+    requestAnimationFrame(animate);
+    sphere.rotation.y += 0.005;
+    renderer.render(scene, camera);
+  }
+  animate();
+
+  async function save(){
+    const res = await fetch("/api/toy", {
+      method:"POST",
+      headers:{ "Content-Type":"application/json" },
+      body: JSON.stringify({ color:"#3fa9f5", material:"glass" })
+    });
+    const data = await res.json();
+    alert(location.origin + "/toy/" + data.id);
+  }
+</script>
+</body>
+</html>
